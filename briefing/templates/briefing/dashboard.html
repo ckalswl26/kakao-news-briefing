@@ -1,0 +1,52 @@
+{% extends "briefing/base.html" %}
+{% block content %}
+<header class="hero">
+  <div>
+    <p class="eyebrow">FREE PERSONAL MVP</p>
+    <h1>카카오 뉴스 브리핑</h1>
+    <p>관심 뉴스를 RSS에서 모아 무료 요약 후 카카오톡 ‘나와의 채팅’으로 보냅니다.</p>
+  </div>
+  <a class="muted-link" href="/admin/logout/">로그아웃</a>
+</header>
+
+<section class="status-card {% if kakao_connected %}connected{% endif %}">
+  <div>
+    <strong>카카오 연결</strong>
+    <p>{% if kakao_connected %}연결 완료 · 토큰은 자동 갱신됩니다.{% else %}아직 연결되지 않았습니다.{% endif %}</p>
+  </div>
+  {% if not kakao_connected %}
+    <a class="button kakao" href="{% url 'kakao_connect' %}">카카오로 연결</a>
+  {% else %}
+    <form method="post" action="{% url 'send_test' %}">{% csrf_token %}<button class="button secondary">테스트 보내기</button></form>
+  {% endif %}
+</section>
+
+<section class="grid">
+  <form method="post" class="card">{% csrf_token %}
+    <h2>브리핑 설정</h2>
+    <label>자동 발송 활성화 {{ form.enabled }}</label>
+    <label>관심 키워드 {{ form.keywords }}<small>쉼표로 구분합니다.</small></label>
+    <label>RSS 주소 {{ form.rss_urls }}<small>한 줄에 하나씩 입력합니다.</small></label>
+    <div class="three">
+      <label>기사 수 {{ form.max_items }}</label>
+      <label>시 {{ form.send_hour }}</label>
+      <label>분 {{ form.send_minute }}</label>
+    </div>
+    {% if form.errors %}<div class="form-errors">{{ form.errors }}</div>{% endif %}
+    <button class="button primary" type="submit">설정 저장</button>
+  </form>
+
+  <div class="card">
+    <h2>즉시 실행</h2>
+    <p>설정 저장 후 실제 뉴스로 한 번 테스트합니다. 헤더 1개와 기사별 메시지가 각각 발송됩니다.</p>
+    <form method="post" action="{% url 'send_now' %}">{% csrf_token %}<button class="button primary" {% if not kakao_connected %}disabled{% endif %}>지금 뉴스 보내기</button></form>
+    <hr>
+    <h3>최근 기록</h3>
+    <ul class="logs">
+      {% for log in logs %}
+      <li><span class="badge {{ log.status }}">{{ log.get_status_display }}</span><span>{{ log.created_at|date:"m-d H:i" }}</span><span>{{ log.detail }}</span></li>
+      {% empty %}<li>아직 발송 기록이 없습니다.</li>{% endfor %}
+    </ul>
+  </div>
+</section>
+{% endblock %}

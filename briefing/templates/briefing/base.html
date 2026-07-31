@@ -1,0 +1,16 @@
+{% load static %}
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>카카오 뉴스 브리핑</title>
+  <link rel="stylesheet" href="{% static 'briefing/style.css' %}">
+</head>
+<body>
+  <main class="container">
+    {% for message in messages %}<div class="alert {{ message.tags }}">{{ message }}</div>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
