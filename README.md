@@ -85,7 +85,7 @@ docker compose up --build
 ## 5. Vercel 배포 (PC를 꺼도 매일 자동 발송)
 
 PC나 별도 서버 없이, Vercel의 무료 Cron으로 매일 정해진 시각에 `/api/cron/daily/`를 호출해 발송합니다.
-`api/index.py`가 Django를 서버리스 함수로 감싸고, `vercel.json`의 `rewrites`가 모든 요청을 그 함수로 보냅니다.
+Vercel이 `manage.py`와 `WSGI_APPLICATION`을 자동으로 인식해 Django를 서버리스 함수로 배포하므로 `vercel.json`에는 `crons` 설정만 있으면 됩니다 (별도 진입점 파일이나 rewrites 불필요).
 
 1. **무료 Postgres 준비** — Vercel 서버리스는 파일시스템이 요청마다 초기화되어 SQLite를 쓸 수 없습니다. [Neon](https://neon.tech) 또는 Supabase에서 무료 Postgres 프로젝트를 만들고 connection string을 받아둡니다 (`DATABASE_URL`).
 2. **GitHub에 push** — Vercel은 Git 연동 배포가 기본입니다. 이 저장소를 GitHub에 올립니다.
