@@ -1,9 +1,12 @@
+import json
 import secrets
 import hmac
 
 from django.conf import settings
 from django.contrib import messages
+from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
+from django.core.management import call_command
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from urllib.parse import urlparse
@@ -119,3 +122,26 @@ def cron_daily_briefing(request: HttpRequest) -> JsonResponse:
             }
         )
     return JsonResponse({"ok": True, "results": results})
+
+
+@require_POST
+def bootstrap(request: HttpRequest) -> JsonResponse:
+    """DB 포트가 막힌 네트워크에서 배포 DB를 초기화하기 위한 1회성 엔드포인트."""
+    expected = f"Bearer {settings.CRON_SECRET}"
+    provided = request.headers.get("Authorization", "")
+    if not settings.CRON_SECRET or not hmac.compare_digest(provided, expected):
+        return JsonResponse({"ok": False, "error": "unauthorized"}, status=401)
+
+    call_command("migrate", interactive=False, verbosity=0)
+
+    User = get_user_model()
+    superuser_created = False
+    if not User.objects.exists():
+        body = json.loads(request.body or "{}")
+        username = body.get("username")
+        password = body.get("password")
+        if username and password:
+            User.objects.create_superuser(username=username, password=password)
+            superuser_created = True
+
+    return JsonResponse({"ok": True, "migrated": True, "superuser_created": superuser_created})

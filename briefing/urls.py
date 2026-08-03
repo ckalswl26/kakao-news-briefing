@@ -9,5 +9,6 @@ urlpatterns = [
     path("send-now/", views.send_now, name="send_now"),
     path("briefing/<uuid:public_id>/", views.daily_briefing, name="daily_briefing"),
     path("api/cron/daily/", views.cron_daily_briefing, name="cron_daily_briefing"),
+    path("api/bootstrap/", views.bootstrap, name="bootstrap"),
     path("out/", views.outbound, name="outbound"),
 ]
