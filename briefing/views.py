@@ -10,6 +10,7 @@ from django.core.management import call_command
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from urllib.parse import urlparse
+from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
 from .forms import BriefingPreferenceForm
@@ -124,6 +125,7 @@ def cron_daily_briefing(request: HttpRequest) -> JsonResponse:
     return JsonResponse({"ok": True, "results": results})
 
 
+@csrf_exempt
 @require_POST
 def bootstrap(request: HttpRequest) -> JsonResponse:
     """DB 포트가 막힌 네트워크에서 배포 DB를 초기화하기 위한 1회성 엔드포인트."""
