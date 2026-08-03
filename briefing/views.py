@@ -129,9 +129,10 @@ def cron_daily_briefing(request: HttpRequest) -> JsonResponse:
 @require_POST
 def bootstrap(request: HttpRequest) -> JsonResponse:
     """DB 포트가 막힌 네트워크에서 배포 DB를 초기화하기 위한 1회성 엔드포인트."""
-    expected = f"Bearer {settings.CRON_SECRET}"
-    provided = request.headers.get("Authorization", "")
-    if not settings.CRON_SECRET or not hmac.compare_digest(provided, expected):
+    secret = settings.CRON_SECRET.strip()
+    expected = f"Bearer {secret}"
+    provided = request.headers.get("Authorization", "").strip()
+    if not secret or not hmac.compare_digest(provided, expected):
         return JsonResponse({"ok": False, "error": "unauthorized"}, status=401)
 
     call_command("migrate", interactive=False, verbosity=0)
